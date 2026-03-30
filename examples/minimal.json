@@ -1,0 +1,22 @@
+{
+  "manifest_version": "1.0",
+  "server": {
+    "name": "My MCP Server",
+    "description": "A simple example MCP server",
+    "version": "1.0.0"
+  },
+  "install": [
+    {
+      "type": "npm",
+      "package": "my-mcp-server",
+      "command": "npx",
+      "args": ["my-mcp-server"]
+    }
+  ],
+  "transport": {
+    "stdio": {
+      "command": "npx",
+      "args": ["my-mcp-server"]
+    }
+  }
+}

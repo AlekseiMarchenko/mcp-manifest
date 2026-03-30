@@ -1,0 +1,39 @@
+{
+  "name": "mcp-manifest",
+  "version": "1.0.0",
+  "description": "Universal MCP manifest: auto-discovery, validation, and config generation for MCP servers",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "mcp-manifest": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/cli.ts"
+  },
+  "keywords": [
+    "mcp",
+    "manifest",
+    "model-context-protocol",
+    "ai",
+    "agent",
+    "discovery",
+    "configuration"
+  ],
+  "author": "AlekseiMarchenko",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AlekseiMarchenko/mcp-manifest"
+  },
+  "dependencies": {
+    "ajv": "^8.12.0",
+    "ajv-formats": "^3.0.1",
+    "commander": "^12.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "tsx": "^4.7.0",
+    "typescript": "^5.4.0"
+  }
+}

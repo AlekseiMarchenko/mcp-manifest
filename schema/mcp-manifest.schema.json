@@ -1,0 +1,270 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://mcpmanifest.org/schema/v1",
+  "title": "MCP Manifest",
+  "description": "Universal manifest for MCP server auto-discovery, installation, and configuration",
+  "type": "object",
+  "required": ["manifest_version", "server"],
+  "properties": {
+    "manifest_version": {
+      "type": "string",
+      "const": "1.0",
+      "description": "Manifest specification version"
+    },
+    "server": {
+      "type": "object",
+      "required": ["name", "description", "version"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Human-readable server name"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Brief description of what this server does"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+",
+          "description": "Server version (semver)"
+        },
+        "homepage": {
+          "type": "string",
+          "format": "uri",
+          "description": "Server homepage URL"
+        },
+        "repository": {
+          "type": "string",
+          "format": "uri",
+          "description": "Source code repository URL"
+        },
+        "license": {
+          "type": "string",
+          "description": "SPDX license identifier"
+        },
+        "author": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "url": { "type": "string", "format": "uri" },
+            "email": { "type": "string", "format": "email" }
+          }
+        }
+      }
+    },
+    "install": {
+      "type": "array",
+      "description": "Installation methods in order of preference",
+      "items": {
+        "type": "object",
+        "required": ["type", "command"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["npm", "pip", "cargo", "docker", "binary", "custom"],
+            "description": "Package manager / installation type"
+          },
+          "package": {
+            "type": "string",
+            "description": "Package name in the registry"
+          },
+          "command": {
+            "type": "string",
+            "description": "Command to run the server"
+          },
+          "args": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Default command arguments"
+          },
+          "platforms": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["linux", "macos", "windows"]
+            },
+            "description": "Supported platforms (empty = all)"
+          }
+        }
+      }
+    },
+    "config": {
+      "type": "array",
+      "description": "Configuration parameters",
+      "items": {
+        "type": "object",
+        "required": ["name", "description"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Environment variable or config key name"
+          },
+          "description": {
+            "type": "string",
+            "description": "Human-readable description"
+          },
+          "required": {
+            "type": "boolean",
+            "default": false,
+            "description": "Whether this parameter is required"
+          },
+          "secret": {
+            "type": "boolean",
+            "default": false,
+            "description": "Whether this value should be treated as sensitive"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["string", "number", "boolean", "url"],
+            "default": "string"
+          },
+          "default": {
+            "description": "Default value if not provided"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Prompt text to show when asking user for this value"
+          },
+          "obtain_url": {
+            "type": "string",
+            "format": "uri",
+            "description": "URL where the user can obtain this value (e.g., API key signup page)"
+          }
+        }
+      }
+    },
+    "transport": {
+      "type": "object",
+      "description": "How clients connect to this server",
+      "properties": {
+        "stdio": {
+          "type": "object",
+          "description": "Standard I/O transport (local process)",
+          "properties": {
+            "command": { "type": "string" },
+            "args": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "env": {
+              "type": "object",
+              "additionalProperties": { "type": "string" },
+              "description": "Environment variable template (use {{CONFIG_NAME}} for interpolation)"
+            }
+          },
+          "required": ["command"]
+        },
+        "sse": {
+          "type": "object",
+          "description": "Server-Sent Events transport (remote)",
+          "properties": {
+            "url": { "type": "string", "format": "uri" },
+            "headers": {
+              "type": "object",
+              "additionalProperties": { "type": "string" }
+            }
+          },
+          "required": ["url"]
+        },
+        "http": {
+          "type": "object",
+          "description": "REST API transport",
+          "properties": {
+            "base_url": { "type": "string", "format": "uri" },
+            "auth": {
+              "type": "string",
+              "enum": ["bearer", "api-key", "basic", "none"]
+            },
+            "docs_url": { "type": "string", "format": "uri" }
+          },
+          "required": ["base_url"]
+        }
+      }
+    },
+    "tools": {
+      "type": "array",
+      "description": "List of tools this server provides",
+      "items": {
+        "type": "object",
+        "required": ["name", "description"],
+        "properties": {
+          "name": { "type": "string" },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "when_to_use": {
+      "type": "object",
+      "description": "Heuristics for when an agent should use this server",
+      "properties": {
+        "scenarios": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "trigger": { "type": "string", "description": "When this situation arises..." },
+              "action": { "type": "string", "description": "...use this tool" }
+            }
+          }
+        },
+        "anti_patterns": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "When NOT to use this server"
+        },
+        "heuristic": {
+          "type": "string",
+          "description": "One-sentence rule of thumb"
+        }
+      }
+    },
+    "pricing": {
+      "type": "object",
+      "description": "Pricing information for commercial servers",
+      "properties": {
+        "model": {
+          "type": "string",
+          "enum": ["free", "freemium", "paid", "x402"],
+          "description": "Pricing model"
+        },
+        "free_tier": {
+          "type": "string",
+          "description": "What's included for free"
+        },
+        "x402": {
+          "type": "object",
+          "description": "x402 payment protocol configuration",
+          "properties": {
+            "price_per_call_usd": { "type": "number" },
+            "network": { "type": "string" },
+            "token": { "type": "string" },
+            "treasury": { "type": "string" }
+          }
+        },
+        "plans": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "price": { "type": "string" },
+              "features": {
+                "type": "array",
+                "items": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "clients": {
+      "type": "object",
+      "description": "Pre-built configuration templates for popular clients",
+      "additionalProperties": {
+        "type": "object",
+        "description": "Client-specific configuration template"
+      }
+    }
+  }
+}
